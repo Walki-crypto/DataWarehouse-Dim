@@ -15,46 +15,37 @@ public class ProductsController : ControllerBase
         _context = context;
     }
 
-    /// <summary>
-    /// Returns a paginated list of products.
-    /// </summary>
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<SalesAPI.Models.ProductDto>), 200)]
-    public async Task<ActionResult<IEnumerable<SalesAPI.Models.ProductDto>>> GetProducts([FromQuery] int page = 1, [FromQuery] int pageSize = 100)
+    public async Task<ActionResult<IEnumerable<object>>> GetProducts([FromQuery] int page = 1, [FromQuery] int pageSize = 100)
     {
         var products = await _context.Products
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(p => new SalesAPI.Models.ProductDto
+            .Select(p => new
             {
-                ProductID = p.ProductID,
-                ProductName = p.ProductName,
-                Category = p.Category,
-                Price = p.Price,
-                Stock = p.Stock
+                p.ProductID,
+                p.ProductName,
+                p.Category,
+                p.Price,
+                p.Stock
             })
             .ToListAsync();
 
         return Ok(products);
     }
 
-    /// <summary>
-    /// Returns a single product by id.
-    /// </summary>
     [HttpGet("{id}")]
-    [ProducesResponseType(typeof(SalesAPI.Models.ProductDto), 200)]
-    [ProducesResponseType(404)]
-    public async Task<ActionResult<SalesAPI.Models.ProductDto>> GetProduct(int id)
+    public async Task<ActionResult<object>> GetProduct(int id)
     {
         var product = await _context.Products
             .Where(p => p.ProductID == id)
-            .Select(p => new SalesAPI.Models.ProductDto
+            .Select(p => new
             {
-                ProductID = p.ProductID,
-                ProductName = p.ProductName,
-                Category = p.Category,
-                Price = p.Price,
-                Stock = p.Stock
+                p.ProductID,
+                p.ProductName,
+                p.Category,
+                p.Price,
+                p.Stock
             })
             .FirstOrDefaultAsync();
 

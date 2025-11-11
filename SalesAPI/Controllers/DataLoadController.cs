@@ -16,12 +16,7 @@ public class DataLoadController : ControllerBase
         _logger = logger;
     }
 
-    /// <summary>
-    /// Load all CSV data (customers, products, orders, order_details) into the database.
-    /// </summary>
     [HttpPost("load-all")]
-    [ProducesResponseType(typeof(object), 200)]
-    [ProducesResponseType(500)]
     public async Task<IActionResult> LoadAllData([FromQuery] string? basePath = null)
     {
         try
@@ -50,12 +45,7 @@ public class DataLoadController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Load customers CSV into the database.
-    /// </summary>
     [HttpPost("load-customers")]
-    [ProducesResponseType(typeof(object), 200)]
-    [ProducesResponseType(500)]
     public async Task<IActionResult> LoadCustomers([FromQuery] string? filePath = null)
     {
         try
@@ -71,12 +61,7 @@ public class DataLoadController : ControllerBase
         }
     }
 
-    /// <summary>
-    /// Load products CSV into the database.
-    /// </summary>
     [HttpPost("load-products")]
-    [ProducesResponseType(typeof(object), 200)]
-    [ProducesResponseType(500)]
     public async Task<IActionResult> LoadProducts([FromQuery] string? filePath = null)
     {
         try

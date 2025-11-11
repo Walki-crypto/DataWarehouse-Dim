@@ -15,50 +15,41 @@ public class CustomersController : ControllerBase
         _context = context;
     }
 
-    /// <summary>
-    /// Returns a paginated list of customers.
-    /// </summary>
     [HttpGet]
-    [ProducesResponseType(typeof(IEnumerable<SalesAPI.Models.CustomerDto>), 200)]
-    public async Task<ActionResult<IEnumerable<SalesAPI.Models.CustomerDto>>> GetCustomers([FromQuery] int page = 1, [FromQuery] int pageSize = 100)
+    public async Task<ActionResult<IEnumerable<object>>> GetCustomers([FromQuery] int page = 1, [FromQuery] int pageSize = 100)
     {
         var customers = await _context.Customers
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(c => new SalesAPI.Models.CustomerDto
+            .Select(c => new
             {
-                CustomerID = c.CustomerID,
-                FirstName = c.FirstName,
-                LastName = c.LastName,
-                Email = c.Email,
-                Phone = c.Phone,
-                City = c.City,
-                Country = c.Country
+                c.CustomerID,
+                c.FirstName,
+                c.LastName,
+                c.Email,
+                c.Phone,
+                c.City,
+                c.Country
             })
             .ToListAsync();
 
         return Ok(customers);
     }
 
-    /// <summary>
-    /// Returns a single customer by id.
-    /// </summary>
     [HttpGet("{id}")]
-    [ProducesResponseType(typeof(SalesAPI.Models.CustomerDto), 200)]
-    [ProducesResponseType(404)]
-    public async Task<ActionResult<SalesAPI.Models.CustomerDto>> GetCustomer(int id)
+    public async Task<ActionResult<object>> GetCustomer(int id)
     {
         var customer = await _context.Customers
             .Where(c => c.CustomerID == id)
-            .Select(c => new SalesAPI.Models.CustomerDto
+            .Select(c => new
             {
-                CustomerID = c.CustomerID,
-                FirstName = c.FirstName,
-                LastName = c.LastName,
-                Email = c.Email,
-                Phone = c.Phone,
-                City = c.City,
-                Country = c.Country
+                c.CustomerID,
+                c.FirstName,
+                c.LastName,
+                c.Email,
+                c.Phone,
+                c.City,
+                c.Country
             })
             .FirstOrDefaultAsync();
 

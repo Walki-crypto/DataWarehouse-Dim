@@ -8,15 +8,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-// Include XML comments (for DTOs/controllers) in Swagger UI
-var xmlFile = System.IO.Path.ChangeExtension(System.Reflection.Assembly.GetExecutingAssembly().Location, ".xml");
-if (System.IO.File.Exists(xmlFile))
-{
-    builder.Services.Configure<Swashbuckle.AspNetCore.SwaggerGen.SwaggerGenOptions>(opts =>
-    {
-        opts.IncludeXmlComments(xmlFile);
-    });
-}
 
 // Database configuration
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") 
@@ -42,23 +33,14 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline
-// Exponer Swagger UI también en entornos distintos a Development para facilitar
-// pruebas locales con el ejecutable (puedes remover esto en producción si lo
-// prefieres). Swagger sigue registrado en los servicios arriba.
-app.UseSwagger();
-app.UseSwaggerUI();
-
-app.UseCors("AllowAll");
-
-// Only enable HTTPS redirection when an HTTPS port is configured. This avoids the
-// "Failed to determine the https port for redirect" warning when running without
-// a configured HTTPS endpoint (for example in minimal container or custom hosting).
-var httpsPort = Environment.GetEnvironmentVariable("ASPNETCORE_HTTPS_PORT");
-if (!string.IsNullOrEmpty(httpsPort))
+if (app.Environment.IsDevelopment())
 {
-    app.UseHttpsRedirection();
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
+app.UseCors("AllowAll");
+app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 

@@ -36,16 +36,7 @@ public class CsvDataLoader
         {
             await foreach (var record in csv.GetRecordsAsync<Customer>())
             {
-                var customer = new Customer
-                {
-                    FirstName = record.FirstName,
-                    LastName = record.LastName,
-                    Email = record.Email,
-                    Phone = record.Phone,
-                    City = record.City,
-                    Country = record.Country
-                };
-                customers.Add(customer);
+                customers.Add(record);
             }
         }
 
