@@ -5,22 +5,22 @@ using System.Globalization;
 
 namespace ETLWorkerService.Extractors;
 
-public class CsvExtractor : IExtractor
+public class ProductExtractor : IExtractor
 {
     private readonly string _filePath;
 
-    public CsvExtractor(string filePath)
+    public ProductExtractor(string filePath)
     {
         _filePath = filePath;
     }
 
-    public async Task<IEnumerable<DataModel>> ExtractDataAsync()
+    public async Task<IEnumerable<object>> ExtractDataAsync()
     {
-        var records = new List<DataModel>();
+        var records = new List<object>();
         using (var reader = new StreamReader(_filePath))
         using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
         {
-            await foreach (var record in csv.GetRecordsAsync<DataModel>())
+            await foreach (var record in csv.GetRecordsAsync<ProductCsvModel>())
             {
                 records.Add(record);
             }

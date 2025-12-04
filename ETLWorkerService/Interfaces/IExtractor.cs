@@ -4,6 +4,6 @@ namespace ETLWorkerService.Interfaces;
 
 public interface IExtractor
 {
-    Task<IEnumerable<DataModel>> ExtractDataAsync();
+    Task<IEnumerable<object>> ExtractDataAsync();
 }
 

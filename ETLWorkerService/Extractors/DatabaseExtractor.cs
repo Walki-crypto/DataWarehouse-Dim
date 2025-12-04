@@ -15,7 +15,7 @@ public class DatabaseExtractor : IExtractor
         _tableName = tableName;
     }
 
-    public async Task<IEnumerable<DataModel>> ExtractDataAsync()
+    public async Task<IEnumerable<object>> ExtractDataAsync()
     {
         var results = new List<DataModel>();
 

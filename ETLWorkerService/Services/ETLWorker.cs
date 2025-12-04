@@ -3,6 +3,8 @@ using ETLWorkerService.Models;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
 
+using Microsoft.Extensions.DependencyInjection;
+
 namespace ETLWorkerService.Services;
 
 public class ETLWorker : BackgroundService
@@ -11,17 +13,20 @@ public class ETLWorker : BackgroundService
     private readonly IEnumerable<IExtractor> _extractors;
     private readonly StagingService _stagingService;
     private readonly Dictionary<IExtractor, string> _extractorNames;
+    private readonly IServiceScopeFactory _scopeFactory;
 
     public ETLWorker(
         ILogger<ETLWorker> logger, 
         IEnumerable<IExtractor> extractors,
         StagingService stagingService,
-        Dictionary<IExtractor, string> extractorNames)
+        Dictionary<IExtractor, string> extractorNames,
+        IServiceScopeFactory scopeFactory)
     {
         _logger = logger;
         _extractors = extractors;
         _stagingService = stagingService;
         _extractorNames = extractorNames;
+        _scopeFactory = scopeFactory;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -48,7 +53,57 @@ public class ETLWorker : BackgroundService
                 if (data.Any())
                 {
                     await _stagingService.SaveToFileAsync(data, extractorName, stoppingToken);
-                    await _stagingService.SaveToDatabaseAsync(data, $"Staging_{extractorName}", stoppingToken);
+                    // await _stagingService.SaveToDatabaseAsync(data, $"Staging_{extractorName}", stoppingToken);
+
+                    // Transformar y Cargar en DW_Sales
+                    if (data.First() is CustomerCsvModel)
+                    {
+                        using (var scope = _scopeFactory.CreateScope())
+                        {
+                            var context = scope.ServiceProvider.GetRequiredService<SalesDataContext>();
+                            var customers = data.Cast<CustomerCsvModel>().Select(c => new Customer
+                            {
+                                CustomerID = c.CustomerID,
+                                FirstName = c.FirstName,
+                                LastName = c.LastName,
+                                FullName = $"{c.FirstName} {c.LastName}",
+                                Email = c.Email,
+                                Phone = c.Phone,
+                                City = c.City,
+                                Country = c.Country,
+                                CreatedAt = DateTime.UtcNow,
+                                UpdatedAt = DateTime.UtcNow
+                            });
+
+                            await context.DimCustomer.AddRangeAsync(customers, stoppingToken);
+                            await context.SaveChangesAsync(stoppingToken);
+                            _logger.LogInformation($"Loaded {customers.Count()} customers into DimCustomer");
+                        }
+                    }
+                    else if (data.First() is ProductCsvModel)
+                    {
+                        using (var scope = _scopeFactory.CreateScope())
+                        {
+                            var context = scope.ServiceProvider.GetRequiredService<SalesDataContext>();
+                            var products = data.Cast<ProductCsvModel>().Select(p => new Product
+                            {
+                                ProductID = p.ProductID,
+                                SKU = p.ProductID,
+                                Name = p.ProductName,
+                                Category = p.Category,
+                                CurrentPrice = p.Price,
+                                RetailPrice = p.Price,
+                                StandardCost = p.Price * 0.7m, // Assuming 30% markup
+                                Status = p.Stock > 0 ? "Active" : "Out of Stock",
+                                CreatedAt = DateTime.UtcNow,
+                                UpdatedAt = DateTime.UtcNow
+                            });
+
+                            await context.DimProduct.AddRangeAsync(products, stoppingToken);
+                            await context.SaveChangesAsync(stoppingToken);
+                            _logger.LogInformation($"Loaded {products.Count()} products into DimProduct");
+                        }
+                    }
                 }
 
                 return new { Extractor = extractorName, Count = data.Count(), Time = extractorStopwatch.ElapsedMilliseconds };

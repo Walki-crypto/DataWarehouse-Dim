@@ -16,7 +16,7 @@ public class ApiExtractor : IExtractor
         _apiUrl = apiUrl;
     }
 
-    public async Task<IEnumerable<DataModel>> ExtractDataAsync()
+    public async Task<IEnumerable<object>> ExtractDataAsync()
     {
         try
         {

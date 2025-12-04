@@ -30,14 +30,22 @@ public class Program
                 // Registrar StagingService
                 services.AddSingleton<StagingService>();
 
+                // Registrar SalesDataContext
+                var dwConnectionString = configuration.GetConnectionString("DataWarehouse");
+                services.AddScoped<SalesDataContext>(sp => new SalesDataContext(dwConnectionString));
+
                 // Registrar extractores usando factory pattern
                 services.AddSingleton<IEnumerable<IExtractor>>(sp =>
                 {
                     var extractors = new List<IExtractor>();
 
-                    // CSV Extractor
-                    var csvExtractor = new CsvExtractor(etlConfig.CsvSource.FilePath);
-                    extractors.Add(csvExtractor);
+                    // Customer Extractor
+                    var customerExtractor = new CustomerExtractor(etlConfig.CsvSource.FilePath);
+                    extractors.Add(customerExtractor);
+
+                    // Product Extractor
+                    var productExtractor = new ProductExtractor(etlConfig.ProductSource.FilePath);
+                    extractors.Add(productExtractor);
 
                     // Database Extractor
                     var dbExtractor = new DatabaseExtractor(
@@ -72,7 +80,8 @@ public class Program
                     {
                         var name = extractor switch
                         {
-                            CsvExtractor => "CSV",
+                            CustomerExtractor => "Customer",
+                            ProductExtractor => "Product",
                             DatabaseExtractor db => $"Database_{etlConfig.DatabaseSource.TableName}",
                             ApiExtractor => "API",
                             _ => "Unknown"

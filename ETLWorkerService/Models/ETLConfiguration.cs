@@ -3,6 +3,7 @@ namespace ETLWorkerService.Models;
 public class ETLConfiguration
 {
     public CsvSourceConfig CsvSource { get; set; } = new();
+    public CsvSourceConfig ProductSource { get; set; } = new();
     public DatabaseSourceConfig DatabaseSource { get; set; } = new();
     public ApiSourceConfig ApiSource { get; set; } = new();
     public StagingConfig Staging { get; set; } = new();
